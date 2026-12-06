@@ -1,0 +1,177 @@
+; ============================================================================
+; BOTS.DAT - Godzilla Online v0.71 Offline Edition Configuration
+; ============================================================================
+; Change bot_count (1..48) to scale match size up or down in one place.
+; Modes:
+;   ffa     - Free-for-All with persistent named bots on the live leaderboard
+;   tdm     - Team Deathmatch (Blue vs Yellow) + passive roaming Reporter bots (-100 penalty)
+;   efny    - Escape From New York (Humans vs growing Baby Godzillas + fish + Reporters)
+;   eggs    - EggStatica (Capture & hold 10 eggs with 15s countdown)
+;   lms     - Last Man Standing (Elimination with staging countdown)
+;   classic - Leaves WORLD.DAT [mongenNN] generic spawns untouched
+; ============================================================================
+
+[settings]
+profile=retail
+in_game_lobby=1
+mode=ffa
+bot_count=16
+reporter_count=1
+kill_limit=30
+; In EFNY, Retail Humans win at 3 * escape_limit kills (native HUD "Godzillas Killed: X/18").
+; Lobby rooms auto-scale kill_limit and escape_limit based on player count.
+; Set efny_human_kill_limit > 0 in Enhanced profile to override.
+escape_limit=6
+efny_human_kill_limit=0
+respawn_delay_ms=5000
+winner_xp_bonus_pct=50
+kill_feed=1
+difficulty=normal
+bot_regen=retail
+chatter=1
+xp_curve=retail
+god_mode_hotkey=0
+squad_tag=
+lms_grace_s=10
+lms_lives=3
+max_fps=60
+debug=0
+
+[keybinds]
+; Use "retail" for authentic 1998 keybinds (End/Home/PgUp/PgDn/' chat)
+; Managed by tools/keybind_gamepad.py
+scroll_end=retail
+scroll_home=retail
+scroll_pgup=retail
+scroll_pgdn=retail
+chat=retail
+hotkey_esc=Num-
+hotkey_weapon=Num5
+hotkey_god=Num*
+hotkey_end_match=Num+
+hotkey_inspector=Num/
+hotkey_mode=F5
+hotkey_difficulty=F6
+hotkey_bot_count=F7
+
+[gamepad]
+; Native XInput Gamepad (Controller 1) - managed by tools/keybind_gamepad.py
+enabled=1
+deadzone_left=7849
+deadzone_right=8689
+look_sensitivity=100
+invert_y=0
+btn_fire=RT
+btn_alt_fire=LT
+btn_jump=A
+btn_action=X
+btn_egg=B
+btn_medkit=Y
+btn_weapon_next=RB
+btn_weapon_prev=LB
+btn_menu=Start
+btn_scroll_up=DPadUp
+btn_scroll_down=DPadDown
+
+[class_weights]
+; Relative class mix when picking bots from [bot_pool]
+; (reporter=0 in FFA; set reporter>0 for Team Deathmatch)
+soldier=3
+scientist=3
+godzilla=2
+reporter=1
+
+[bot_pool]
+; Format: botNN=Name,role,primary_spell,secondary_spell,image_id,max_hits,max_velocity[,skill,trait]
+;   role: 0=Soldier, 1=Scientist, 2=Reporter, 3=Baby Godzilla
+;   spell_num: 1=Machine Gun, 2=Rocket Launcher, 3=Breath Burst, 4=Grenade Launcher,
+;              14=Camera, 15=Bite, 16=Lunge, 18=Grenade, 23=Air Taser, 24=Stun Baton,
+;              25=Pepper Grenade, 26=Pepper Spray, 34=Tail, 35=Shotgun, 43=Cap Dart
+;   image_id: 1..5=Soldiers, 6..10=Reporters, 11..15=Scientists, 16=Baby Godzilla
+;   skill: rookie, regular, elite (default: regular)
+;   trait: cautious, balanced, reckless (default: balanced)
+
+; --- Soldiers (24 unique, role=0, 1998 NYC Army / FEMA Task Force) ---
+bot00=AJ Ryan,0,1,35,1,105,110,elite,balanced
+bot01=Col. Hicks,0,1,35,2,100,108,elite,balanced
+bot02=Sgt. O'Neal,0,2,1,3,110,104,regular,reckless
+bot03=Maj. Palotti,0,35,1,4,105,110,elite,cautious
+bot04=Capt. Ramirez,0,1,2,5,100,112,regular,reckless
+bot05=Lt. Kowalski,0,2,35,1,115,105,elite,cautious
+bot06=Cpl. Delgado,0,35,1,2,105,108,regular,balanced
+bot07=Pvt. Morales,0,1,35,3,95,114,rookie,cautious
+bot08=Sgt. Brennan,0,2,1,4,100,106,rookie,balanced
+bot09=Capt. Cahill,0,1,35,5,105,108,elite,balanced
+bot10=Lt. Alvarez,0,35,1,1,100,110,regular,balanced
+bot11=Sgt. Novak,0,2,1,2,110,105,regular,reckless
+bot12=Cpl. Hayes,0,1,2,3,100,110,regular,cautious
+bot13=Pvt. Romero,0,1,35,4,95,112,rookie,balanced
+bot14=Maj. Caldwell,0,2,35,5,110,106,elite,cautious
+bot15=Lt. Callahan,0,35,1,1,105,108,regular,balanced
+bot16=Sgt. Ortiz,0,1,2,2,100,110,regular,reckless
+bot17=Cpl. Reyes,0,1,35,3,100,112,rookie,cautious
+bot18=Pvt. Bennett,0,35,1,4,95,112,rookie,balanced
+bot19=Capt. Dawson,0,2,1,5,110,106,elite,balanced
+bot20=Lt. Sullivan,0,1,35,1,105,108,regular,cautious
+bot21=Sgt. Gallagher,0,35,1,2,105,110,regular,reckless
+bot22=Cpl. Navarro,0,1,2,3,100,108,regular,balanced
+bot23=Pvt. Kowal,0,1,35,4,95,112,rookie,balanced
+
+; --- Scientists (24 unique, role=1, 1998 NRC / Biology Team) ---
+bot24=Dr. Tatopoulos,1,23,24,14,95,112,elite,cautious
+bot25=Dr. Elsie,1,26,24,12,90,112,elite,balanced
+bot26=Dr. Craven,1,23,26,15,90,108,rookie,cautious
+bot27=Dr. Mendel,1,23,24,11,95,106,regular,balanced
+bot28=Dr. Chapman,1,26,24,13,90,110,regular,reckless
+bot29=Dr. Kold,1,23,26,11,90,110,regular,cautious
+bot30=Dr. Sato,1,23,24,12,95,112,elite,balanced
+bot31=Dr. Mercer,1,26,24,13,90,108,rookie,cautious
+bot32=Dr. Lindqvist,1,23,26,14,95,110,elite,cautious
+bot33=Dr. Patel,1,23,24,15,90,112,regular,balanced
+bot34=Dr. Okafor,1,26,24,11,95,108,regular,balanced
+bot35=Dr. Halpern,1,23,26,12,90,110,rookie,cautious
+bot36=Dr. Cho,1,23,24,13,95,112,elite,balanced
+bot37=Dr. Tanaka,1,26,24,14,90,110,regular,reckless
+bot38=Dr. Moreau,1,23,26,15,95,108,regular,cautious
+bot39=Dr. Sterling,1,23,24,11,90,110,elite,cautious
+bot40=Dr. Castell,1,26,24,12,90,112,regular,balanced
+bot41=Dr. Kim,1,23,26,13,95,110,regular,cautious
+bot42=Dr. Vega,1,23,24,14,90,112,rookie,balanced
+bot43=Dr. Ross,1,26,24,15,90,108,rookie,cautious
+bot44=Dr. Shaw,1,23,26,11,95,110,regular,balanced
+bot45=Dr. Park,1,23,24,12,90,112,elite,balanced
+bot46=Dr. Cruz,1,26,24,13,90,110,regular,reckless
+bot47=Dr. Weiss,1,23,26,14,95,108,regular,cautious
+
+; --- Baby Godzillas (24 unique, role=3) ---
+; Baby Godzillas automatically use 6-charge Breath Burst (#3) + Bite (#15) / Lunge (#16) / Tail (#34)
+bot48=Rex,3,3,16,16,130,132,elite,reckless
+bot49=Fang,3,3,15,16,125,136,regular,reckless
+bot50=Claw,3,3,34,16,130,134,regular,balanced
+bot51=Spike,3,3,16,16,135,130,elite,balanced
+bot52=Razor,3,3,15,16,125,138,rookie,reckless
+bot53=Crusher,3,3,34,16,140,128,regular,cautious
+bot54=Talon,3,3,16,16,130,134,elite,reckless
+bot55=Riptide,3,3,15,16,125,136,regular,balanced
+bot56=Stalker,3,3,34,16,130,132,elite,cautious
+bot57=Cinder,3,3,16,16,135,130,regular,reckless
+bot58=Scythe,3,3,15,16,125,138,regular,reckless
+bot59=Viper,3,3,34,16,130,136,elite,balanced
+bot60=Maw,3,3,15,16,140,128,regular,reckless
+bot61=Titan,3,3,34,16,140,128,elite,cautious
+bot62=Goliath,3,3,16,16,140,130,elite,balanced
+bot63=Brimstone,3,3,15,16,130,134,regular,reckless
+bot64=Fury,3,3,16,16,125,138,rookie,reckless
+bot65=Shredder,3,3,34,16,130,134,regular,balanced
+bot66=Apex,3,3,16,16,135,132,elite,reckless
+bot67=Dread,3,3,34,16,135,130,regular,cautious
+bot68=Pyro,3,3,15,16,125,136,regular,reckless
+bot69=Ravage,3,3,16,16,130,134,rookie,reckless
+bot70=Jaws,3,3,15,16,135,132,regular,balanced
+bot71=Rumble,3,3,34,16,140,128,rookie,cautious
+
+; --- Reporters (4 unique, role=2, Channel 8 News Crew; -100 kill penalty) ---
+bot72=Audrey,2,14,0,6,70,105,elite,cautious
+bot73=Victor,2,14,0,7,70,105,regular,cautious
+bot74=Caiman,2,14,0,8,70,105,regular,cautious
+bot75=Lucy,2,14,0,9,70,105,regular,cautious

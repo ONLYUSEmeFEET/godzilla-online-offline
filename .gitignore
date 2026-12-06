@@ -1,0 +1,78 @@
+# =============================================================================
+# Godzilla Online v0.71 Offline Edition - .gitignore
+# Strictly excludes all copyrighted 1998 game files, archives, reference dumps,
+# user saves, local runtime directories, build outputs, and binary toolchains.
+# =============================================================================
+
+# Copyrighted 1998 retail/archive directories & reference dumps (NEVER commit)
+Air-Warrior-*/
+Aliens-Online_*/
+Battletech-3025_*/
+Godzilla-Online_Win_EN_ISO/
+godzilla-v0.71/
+godzilla-dump/
+Legends-of-Kesmai_*/
+Rolemaster-Magestorm_*/
+Spellbinder-*/
+Starship-Troopers-*/
+
+# Local reverse-engineering / runtime scratch folders & build outputs
+work/
+build/
+dist/
+staging/
+third_party/
+
+# Compiled binaries & libraries (rebuilt from source or downloaded in CI)
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+
+# Copyrighted 1998 game assets, disc images, saves, and runtime configs/logs
+*.iso
+*.ISO
+*.bin
+*.BIN
+*.cue
+*.CUE
+*.pcx
+*.PCX
+*.wav
+*.WAV
+*.vox
+*.VOX
+*.dat
+*.DAT
+*.log
+*.dmp
+*.bmp
+*.zip
+*.7z
+*.tar.gz
+BOTS.DAT
+ddraw.ini
+launcher.ini
+CHAR.BIN
+
+# Explicitly allow clean-room factory config templates
+!config/BOTS.DAT.default
+!config/ddraw.ini.default
+!config/MONSTER.DAT.default
+
+# Local IDE, OS, Python, and AI workspace tooling
+.vscode/
+.vs/
+.idea/
+.agents/
+specs/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+desktop.ini

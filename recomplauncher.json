@@ -1,0 +1,227 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Godzilla Online v0.71 Offline Edition",
+  "repo": "ONLYUSEmeFEET/godzilla-online-offline",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Godzilla Online v0.71 game folder",
+      "help": "Select your Godzilla Online v0.71 (1998-07-29) folder containing GODZILLA.EXE (787,968 bytes), game asset folders (FONTS, GRID00-05, IMAGES, SCREENS, SOUNDS, VOXELS), and the 3 GameStorm runtime DLLs (commeg32.dll, initar.dll, mss32.dll). Your original folder is never modified.",
+      "role": "game",
+      "formats": [
+        { "type": "folder" }
+      ],
+      "check": {
+        "file": "GODZILLA.EXE"
+      }
+    }
+  ],
+  "start": {
+    "program": ["godzilla_launcher.exe"],
+    "args": ["--game-dir", "{input:game}"]
+  },
+  "saves": [
+    "{install}/CHAR.BIN",
+    "{install}/BOTS.DAT",
+    "{install}/ddraw.ini"
+  ],
+  "looks": {
+    "graphics": "opengl",
+    "lines": 480
+  },
+  "config": [
+    {
+      "id": "bots",
+      "format": "ini",
+      "file": [
+        { "path": "{install}/BOTS.DAT" }
+      ],
+      "new": {
+        "settings/profile": "retail",
+        "settings/in_game_lobby": "1",
+        "settings/mode": "ffa",
+        "settings/bot_count": "16",
+        "settings/reporter_count": "1",
+        "settings/kill_limit": "30",
+        "settings/escape_limit": "6",
+        "settings/efny_human_kill_limit": "0",
+        "settings/respawn_delay_ms": "5000",
+        "settings/winner_xp_bonus_pct": "50",
+        "settings/kill_feed": "1",
+        "settings/difficulty": "normal",
+        "settings/bot_regen": "retail",
+        "settings/chatter": "1",
+        "settings/xp_curve": "retail",
+        "settings/god_mode_hotkey": "0",
+        "settings/lms_grace_s": "10",
+        "settings/lms_lives": "3",
+        "settings/max_fps": "60",
+        "settings/debug": "0",
+        "gamepad/enabled": "1"
+      }
+    },
+    {
+      "id": "ddraw",
+      "format": "ini",
+      "file": [
+        { "path": "{install}/ddraw.ini" }
+      ],
+      "new": {
+        "ddraw/width": "0",
+        "ddraw/height": "0",
+        "ddraw/fullscreen": "true",
+        "ddraw/windowed": "true",
+        "ddraw/maintas": "true",
+        "ddraw/vsync": "false",
+        "ddraw/adjmouse": "true",
+        "ddraw/border": "false"
+      }
+    }
+  ],
+  "folders": {
+    "saves": [
+      { "path": "{install}" }
+    ],
+    "logs": [
+      { "path": "{install}" }
+    ]
+  },
+  "exit_codes": {
+    "1": "Valid Godzilla Online v0.71 GODZILLA.EXE (787,968 bytes, 1998-07-29) was not found in the selected folder. Note that the 1998 GameStorm CD shipped v0.40, which is not supported.",
+    "2": "Required game asset folders or GameStorm runtime DLLs (commeg32.dll, initar.dll, mss32.dll) were not found in the selected folder or its parent directory.",
+    "3": "Binary patch verification failed or offline_bots.dll is missing from the installation directory."
+  },
+  "settings": [
+    {
+      "id": "profile",
+      "label": "Gameplay Profile",
+      "help": "Enhanced enables offline XP progression and sandbox options; Retail enforces strict 1998 XP curves, retail bot regen, and exact EFNY kill limits.",
+      "choices": [
+        { "label": "Retail (1998 Ruleset)", "set": { "settings/profile": "retail" } },
+        { "label": "Enhanced (Offline QoL)", "set": { "settings/profile": "enhanced" } }
+      ],
+      "defaults": { "settings/profile": "retail" }
+    },
+    {
+      "id": "mode",
+      "label": "Default Game Mode",
+      "help": "Starting offline mode when entering a match (can also be switched inside the native In-Game Lobby or with the mode hotkey).",
+      "choices": [
+        { "label": "Free-for-All (FFA)", "set": { "settings/mode": "ffa" } },
+        { "label": "Team Deathmatch (TDM)", "set": { "settings/mode": "tdm" } },
+        { "label": "Escape From New York (EFNY)", "set": { "settings/mode": "efny" } },
+        { "label": "EggStatica", "set": { "settings/mode": "eggs" } },
+        { "label": "Last Man Standing (LMS)", "set": { "settings/mode": "lms" } },
+        { "label": "Classic (Stock Spawns)", "set": { "settings/mode": "classic" } }
+      ],
+      "defaults": { "settings/mode": "ffa" }
+    },
+    {
+      "id": "in_game_lobby",
+      "label": "In-Game Lobby Hub",
+      "help": "Routes Play Offline into the native 1998 Lobby Hub with quick-join arenas, Create Match, and slash commands (/mode, /bots, /diff, /profile).",
+      "choices": [
+        { "label": "On (1998 Lobby Hub)", "set": { "settings/in_game_lobby": "1" } },
+        { "label": "Off (Direct to Match)", "set": { "settings/in_game_lobby": "0" } }
+      ],
+      "defaults": { "settings/in_game_lobby": "1" }
+    },
+    {
+      "id": "difficulty",
+      "label": "Bot Difficulty",
+      "help": "Controls bot reaction speed, aim accuracy, and combat aggression.",
+      "choices": [
+        { "label": "Easy", "set": { "settings/difficulty": "easy" } },
+        { "label": "Normal", "set": { "settings/difficulty": "normal" } },
+        { "label": "Hard", "set": { "settings/difficulty": "hard" } }
+      ],
+      "defaults": { "settings/difficulty": "normal" }
+    },
+    {
+      "id": "bot_count",
+      "label": "Bot Count",
+      "help": "Number of managed AI combatants spawned into each match (up to 48 in BOTS.DAT).",
+      "choices": [
+        { "label": "8 Bots (Skirmish)", "set": { "settings/bot_count": "8" } },
+        { "label": "16 Bots (Default)", "set": { "settings/bot_count": "16" } },
+        { "label": "24 Bots (Large)", "set": { "settings/bot_count": "24" } },
+        { "label": "35 Bots (Full Chaos)", "set": { "settings/bot_count": "35" } }
+      ],
+      "defaults": { "settings/bot_count": "16" }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame Rate Cap",
+      "help": "QPC high-precision frame pacer with high-FPS regen and trigger-door timing fixes.",
+      "choices": [
+        { "label": "60 FPS (Recommended)", "set": { "settings/max_fps": "60" } },
+        { "label": "120 FPS", "set": { "settings/max_fps": "120" } },
+        { "label": "Unlimited (0)", "set": { "settings/max_fps": "0" } }
+      ],
+      "defaults": { "settings/max_fps": "60" }
+    },
+    {
+      "id": "gamepad",
+      "label": "XInput Gamepad",
+      "help": "Native Xbox/XInput controller support with automatic Keyboard/Gamepad HUD prompt switching.",
+      "choices": [
+        { "label": "Enabled", "set": { "gamepad/enabled": "1" } },
+        { "label": "Disabled", "set": { "gamepad/enabled": "0" } }
+      ],
+      "defaults": { "gamepad/enabled": "1" }
+    },
+    {
+      "id": "window",
+      "label": "Display Mode (cnc-ddraw)",
+      "help": "Borderless Fullscreen fills your monitor cleanly on Windows 10/11; Windowed runs in a movable window; Exclusive Fullscreen takes direct display control.",
+      "choices": [
+        { "label": "Borderless Fullscreen", "set": { "ddraw/fullscreen": "true", "ddraw/windowed": "true", "ddraw/border": "false" } },
+        { "label": "Windowed", "set": { "ddraw/fullscreen": "false", "ddraw/windowed": "true", "ddraw/border": "true" } },
+        { "label": "Exclusive Fullscreen", "set": { "ddraw/fullscreen": "true", "ddraw/windowed": "false", "ddraw/border": "false" } }
+      ],
+      "defaults": { "ddraw/fullscreen": "true", "ddraw/windowed": "true", "ddraw/border": "false" }
+    },
+    {
+      "id": "resolution",
+      "label": "Window Resolution (cnc-ddraw)",
+      "help": "Used when Display Mode is set to Windowed (Auto uses the game's native 640x480 or desktop size in fullscreen). For additional display options and shaders, run Display Settings.bat.",
+      "choices": [
+        { "label": "Auto (Desktop / Native)", "set": { "ddraw/width": "0", "ddraw/height": "0" } },
+        { "label": "960x720 (4:3 Window)", "set": { "ddraw/width": "960", "ddraw/height": "720" } },
+        { "label": "1280x960 (4:3 Window)", "set": { "ddraw/width": "1280", "ddraw/height": "960" } },
+        { "label": "1440x1080 (4:3 Window)", "set": { "ddraw/width": "1440", "ddraw/height": "1080" } },
+        { "label": "1600x1200 (4:3 Window)", "set": { "ddraw/width": "1600", "ddraw/height": "1200" } }
+      ],
+      "defaults": { "ddraw/width": "0", "ddraw/height": "0" }
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect Ratio (cnc-ddraw)",
+      "help": "Classic 4:3 preserves authentic 1998 proportions; Stretch fills widescreen monitors.",
+      "choices": [
+        { "label": "Classic 4:3", "set": { "ddraw/maintas": "true" } },
+        { "label": "Stretch to Fill", "set": { "ddraw/maintas": "false" } }
+      ],
+      "defaults": { "ddraw/maintas": "true" }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync (cnc-ddraw)",
+      "help": "Eliminates screen tearing at the cost of slight input latency.",
+      "choices": [
+        { "label": "Off", "set": { "ddraw/vsync": "false" } },
+        { "label": "On", "set": { "ddraw/vsync": "true" } }
+      ],
+      "defaults": { "ddraw/vsync": "false" }
+    }
+  ],
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Config & Character Save",
+      "help": "Opens the installation folder containing CHAR.BIN, BOTS.DAT, and ddraw.ini.",
+      "open": "saves"
+    }
+  ]
+}

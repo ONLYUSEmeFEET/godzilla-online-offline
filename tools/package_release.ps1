@@ -70,7 +70,7 @@ if (Test-Path "C:\msys64\mingw32\bin\strip.exe") {
     if ($stripCmd) { $stripExe = $stripCmd.Source }
 }
 if ($stripExe) {
-    & $stripExe --strip-all (Join-Path $stage "godzilla_launcher.exe")
+    & $stripExe --strip-debug (Join-Path $stage "godzilla_launcher.exe")
     & $stripExe --strip-unneeded (Join-Path $stage "offline_bots.dll")
 }
 

@@ -23,6 +23,7 @@
 #include <windows.h>
 #include <shlobj.h>
 #include <shobjidl.h>
+#include <winioctl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -244,6 +245,17 @@ static int write_entire_file(const char *path, const uint8_t *buf, size_t len) {
     return ok;
 }
 
+typedef struct {
+    DWORD  ReparseTag;
+    WORD   ReparseDataLength;
+    WORD   Reserved;
+    WORD   SubstituteNameOffset;
+    WORD   SubstituteNameLength;
+    WORD   PrintNameOffset;
+    WORD   PrintNameLength;
+    WCHAR  PathBuffer[MAX_PATH * 2 + 16];
+} GZ_REPARSE_MOUNT_BUFFER;
+
 static int create_junction(const char *link_path, const char *target_path) {
     if (is_reparse_dir(link_path)) {
         RemoveDirectoryA(link_path);
@@ -252,26 +264,77 @@ static int create_junction(const char *link_path, const char *target_path) {
         return 1;
     }
 
-    char cmd[MAX_PATH * 3];
-    snprintf(cmd, sizeof(cmd), "cmd.exe /c mklink /J \"%s\" \"%s\"", link_path, target_path);
+    char full_target[MAX_PATH];
+    if (!GetFullPathNameA(target_path, MAX_PATH, full_target, NULL)) {
+        snprintf(full_target, sizeof(full_target), "%s", target_path);
+    }
+    strip_trailing_slash(full_target);
 
-    STARTUPINFOA si;
-    PROCESS_INFORMATION pi;
-    ZeroMemory(&si, sizeof(si));
-    ZeroMemory(&pi, sizeof(pi));
-    si.cb = sizeof(si);
-    si.dwFlags = STARTF_USESHOWWINDOW;
-    si.wShowWindow = SW_HIDE;
-
-    if (!CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+    if (!CreateDirectoryA(link_path, NULL)) {
         return 0;
     }
-    WaitForSingleObject(pi.hProcess, 15000);
-    DWORD code = 1;
-    GetExitCodeProcess(pi.hProcess, &code);
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
-    return (code == 0) && dir_exists(link_path);
+
+    HANDLE hDir = CreateFileA(
+        link_path,
+        GENERIC_WRITE,
+        0,
+        NULL,
+        OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        NULL
+    );
+    if (hDir == INVALID_HANDLE_VALUE) {
+        RemoveDirectoryA(link_path);
+        return 0;
+    }
+
+    WCHAR wtarget[MAX_PATH];
+    int wlen = MultiByteToWideChar(CP_ACP, 0, full_target, -1, wtarget, MAX_PATH);
+    if (wlen <= 1) {
+        CloseHandle(hDir);
+        RemoveDirectoryA(link_path);
+        return 0;
+    }
+    size_t target_chars = (size_t)(wlen - 1);
+
+    GZ_REPARSE_MOUNT_BUFFER rbuf;
+    ZeroMemory(&rbuf, sizeof(rbuf));
+
+    /* SubstituteName = "\??\<full_target>" (4 prefix chars + target_chars) */
+    WCHAR *p = rbuf.PathBuffer;
+    p[0] = L'\\'; p[1] = L'?'; p[2] = L'?'; p[3] = L'\\';
+    memcpy(p + 4, wtarget, (target_chars + 1) * sizeof(WCHAR));
+    size_t sub_chars = 4 + target_chars;
+
+    /* PrintName = "<full_target>" right after SubstituteName's NUL terminator */
+    size_t print_off_chars = sub_chars + 1;
+    memcpy(p + print_off_chars, wtarget, (target_chars + 1) * sizeof(WCHAR));
+
+    rbuf.ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
+    rbuf.SubstituteNameOffset = 0;
+    rbuf.SubstituteNameLength = (WORD)(sub_chars * sizeof(WCHAR));
+    rbuf.PrintNameOffset = (WORD)(print_off_chars * sizeof(WCHAR));
+    rbuf.PrintNameLength = (WORD)(target_chars * sizeof(WCHAR));
+    rbuf.ReparseDataLength = (WORD)(8 + (sub_chars + 1 + target_chars + 1) * sizeof(WCHAR));
+
+    DWORD bytes_ret = 0;
+    BOOL ok = DeviceIoControl(
+        hDir,
+        FSCTL_SET_REPARSE_POINT,
+        &rbuf,
+        (DWORD)(8 + rbuf.ReparseDataLength),
+        NULL,
+        0,
+        &bytes_ret,
+        NULL
+    );
+    CloseHandle(hDir);
+
+    if (!ok) {
+        RemoveDirectoryA(link_path);
+        return 0;
+    }
+    return dir_exists(link_path);
 }
 
 static int pick_folder_dialog(char *out_dir, size_t out_sz) {

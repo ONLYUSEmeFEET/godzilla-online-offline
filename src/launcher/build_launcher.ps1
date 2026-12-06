@@ -8,13 +8,22 @@ $buildDir = Join-Path $repoRoot "build"
 New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
 
 $srcFile = Join-Path $PSScriptRoot "godzilla_launcher.c"
+$rcFile  = Join-Path $PSScriptRoot "godzilla_launcher.rc"
+$resObj  = Join-Path $buildDir "godzilla_launcher_res.o"
 $outExe  = Join-Path $buildDir "godzilla_launcher.exe"
+
+Write-Host "Compiling Win32 resources (VERSIONINFO + manifest) with windres..."
+& windres --target=pe-i386 -I $PSScriptRoot $rcFile -O coff -o $resObj
+if ($LASTEXITCODE -ne 0) {
+    throw "windres failed with exit code $LASTEXITCODE"
+}
 
 Write-Host "Building 32-bit godzilla_launcher.exe with i686 MinGW GCC (-Wall -Wextra -Werror)..."
 & gcc -m32 -O2 -Wall -Wextra -Werror `
     -static-libgcc `
     -mwindows `
     $srcFile `
+    $resObj `
     -o $outExe `
     -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -luuid
 

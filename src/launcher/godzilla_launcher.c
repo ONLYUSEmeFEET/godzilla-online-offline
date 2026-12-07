@@ -337,11 +337,18 @@ static int create_junction(const char *link_path, const char *target_path) {
     return dir_exists(link_path);
 }
 
+static const GUID k_CLSID_FileOpenDialog = {
+    0xDC1C5A9Cu, 0xE88Au, 0x4DDEu, { 0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7 }
+};
+static const GUID k_IID_IFileOpenDialog = {
+    0xD57C7288u, 0xD4ADu, 0x4768u, { 0xBE, 0x02, 0x9D, 0x96, 0x95, 0x32, 0xD9, 0x60 }
+};
+
 static int pick_folder_dialog(char *out_dir, size_t out_sz) {
     /* Modern Windows Explorer folder picker (IFileOpenDialog + FOS_PICKFOLDERS) */
     IFileOpenDialog *pfd = NULL;
-    HRESULT hr = CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
-                                  &IID_IFileOpenDialog, (void **)&pfd);
+    HRESULT hr = CoCreateInstance(&k_CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
+                                  &k_IID_IFileOpenDialog, (void **)&pfd);
     if (SUCCEEDED(hr) && pfd) {
         DWORD opts = 0;
         if (SUCCEEDED(IFileOpenDialog_GetOptions(pfd, &opts))) {

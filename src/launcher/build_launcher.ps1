@@ -22,10 +22,11 @@ Write-Host "Building 32-bit godzilla_launcher.exe with i686 MinGW GCC (-Wall -We
 & gcc -m32 -O2 -Wall -Wextra -Werror `
     -static-libgcc `
     -mwindows `
+    "-Wl,--dynamicbase" "-Wl,--nxcompat" -s `
     $srcFile `
     $resObj `
     -o $outExe `
-    -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -luuid
+    -lkernel32 -luser32 -lgdi32 -lshell32 -lole32
 
 if ($LASTEXITCODE -ne 0) {
     throw "GCC build failed with exit code $LASTEXITCODE"

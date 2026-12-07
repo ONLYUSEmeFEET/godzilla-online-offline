@@ -563,6 +563,23 @@ static int apply_v071_patches(uint8_t *buf, size_t len) {
         const uint8_t rep[26] = "screens/chat/chatbtns.pcx";
         if (!patch_exact(buf, len, 0x0049E78Cu, 0x09D58Cu, exp, rep, 26, "Fix Summary Screen PCX typo")) return 0;
     }
+    /* 11. Fix menu mouse lag: NOP redundant SetCursorPos(x,y) in ddraw_flush_dirty_rects (0x00462150).
+     *     Under upscaled cnc-ddraw (adjmouse=true), GetCursorPos+SetCursorPos truncates & warps
+     *     the physical Windows cursor backwards on every menu frame. GetCursorPos @ 0x00462175 stays intact. */
+    {
+        const uint8_t exp[16] = {
+            0x8b, 0x54, 0x24, 0x20,             /* mov edx, [esp+0x20] */
+            0x8b, 0x44, 0x24, 0x1c,             /* mov eax, [esp+0x1c] */
+            0x52,                               /* push edx */
+            0x50,                               /* push eax */
+            0xff, 0x15, 0x6c, 0x21, 0x49, 0x00  /* call [USER32!SetCursorPos] */
+        };
+        const uint8_t rep[16] = {
+            0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+            0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
+        };
+        if (!patch_exact(buf, len, 0x00462180u, 0x061580u, exp, rep, 16, "NOP menu SetCursorPos warp")) return 0;
+    }
 
     /* 11. Cave 5: LoadLibraryA("offline_bots.dll") + GetProcAddress("bots_init") + bots_init() */
     const uint32_t c5_va = 0x00450B00u;

@@ -93,6 +93,13 @@ patch_exact(
     b'screens/chat/chatbtns.pcx\x00',
     'Fix Summary Screen screns/chat/chatbtns.pcx typo',
 )
+patch_exact(
+    0x00462180,
+    0x061580,
+    bytes.fromhex('8b5424208b44241c5250ff156c214900'),
+    b'\x90' * 16,
+    'NOP menu SetCursorPos warp (ddraw_flush_dirty_rects)',
+)
 
 # --- Cave 5: LoadLibraryA("offline_bots.dll") + GetProcAddress("bots_init") + call bots_init() ---
 # .text slack @ VA 0x00450B00 / file 0x04FF00 (168 zero bytes up to 0x04FFA8)

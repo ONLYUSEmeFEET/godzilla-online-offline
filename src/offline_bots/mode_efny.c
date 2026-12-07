@@ -11,8 +11,8 @@
  *   Team 0 (Neutral)= Passive Reporters (-100 penalty for killing)
  * ============================================================================ */
 
-/* 4 fallback DLL grow fish + 4 DLL heal fish (native mongen now spawns 15..23 Grow Fish!) */
-#define EFNY_MAX_FISH     8
+/* 12 DLL grow fish (3 sets of 4 colors) + 4 DLL heal fish so larger EFNY lobbies scale fairly */
+#define EFNY_MAX_FISH     16
 #define ITEM_HEAL_FISH    0xD2 /* 210: Grey heal fish (+50 HP) */
 #define ITEM_GROW_FISH_0  0xDD /* 221..224: 4 colored grow/escape fish */
 
@@ -75,18 +75,17 @@ void efny_despawn_fish(int remove_actors) {
 
 static void efny_init_fish_pool(uint32_t now_ms) {
     static const int types[EFNY_MAX_FISH] = {
-        ITEM_GROW_FISH_0 + 0,
-        ITEM_GROW_FISH_0 + 1,
-        ITEM_GROW_FISH_0 + 2,
-        ITEM_GROW_FISH_0 + 3,
+        ITEM_GROW_FISH_0 + 0, ITEM_GROW_FISH_0 + 1, ITEM_GROW_FISH_0 + 2, ITEM_GROW_FISH_0 + 3,
+        ITEM_GROW_FISH_0 + 0, ITEM_GROW_FISH_0 + 1, ITEM_GROW_FISH_0 + 2, ITEM_GROW_FISH_0 + 3,
+        ITEM_GROW_FISH_0 + 0, ITEM_GROW_FISH_0 + 1, ITEM_GROW_FISH_0 + 2, ITEM_GROW_FISH_0 + 3,
         ITEM_HEAL_FISH, ITEM_HEAL_FISH, ITEM_HEAL_FISH, ITEM_HEAL_FISH
     };
     memset(g_fish, 0, sizeof(g_fish));
     for (int i = 0; i < EFNY_MAX_FISH; i++) {
         g_fish[i].item_type = types[i];
         g_fish[i].claimed_by_slot = -1;
-        /* Retail 4s initial item spawn delay, slightly staggered */
-        g_fish[i].respawn_at_ms = now_ms + 4000u + (uint32_t)(i * 150);
+        /* Retail 4s initial item spawn delay, staggered */
+        g_fish[i].respawn_at_ms = now_ms + 3000u + (uint32_t)(i * 120);
     }
     g_fish_inited = 1;
 }
@@ -627,6 +626,15 @@ static void efny_bot_eat_fish_item(int bot_idx, BotSlot *b, uint8_t *a, int fish
         uint8_t bit = (uint8_t)(1u << (it - ITEM_GROW_FISH_0));
         if (b->fish_mask & bit) return;
         b->fish_mask |= bit;
+        /* Small +20 HP foraging recovery so evasive Baby Godzillas can survive to grow */
+        int16_t cur = *(int16_t *)(a + ACT_OFF_CUR_HITS);
+        int16_t mx  = *(int16_t *)(a + ACT_OFF_MAX_HITS);
+        if (cur > 0 && cur < mx) {
+            cur = (int16_t)(cur + 20);
+            if (cur > mx) cur = mx;
+            *(int16_t *)(a + ACT_OFF_CUR_HITS) = cur;
+            b->prev_hp = cur;
+        }
     } else {
         return;
     }
@@ -643,7 +651,7 @@ static void efny_bot_eat_fish_item(int bot_idx, BotSlot *b, uint8_t *a, int fish
         bots_remove_actor(g_fish[fish_idx].actor_idx);
         g_fish[fish_idx].actor_idx = 0;
         g_fish[fish_idx].claimed_by_slot = -1;
-        g_fish[fish_idx].respawn_at_ms = now_ms + 8000u + (uint32_t)(rand() % 8000);
+        g_fish[fish_idx].respawn_at_ms = now_ms + 4000u + (uint32_t)(rand() % 3000);
     } else if (native_actor > 0) {
         bots_remove_actor(native_actor);
     }
@@ -759,7 +767,7 @@ static void efny_on_tick(uint32_t now_ms) {
                     /* Picked up by local player or removed */
                     g_fish[i].actor_idx = 0;
                     g_fish[i].claimed_by_slot = -1;
-                    g_fish[i].respawn_at_ms = now_ms + 8000u + (uint32_t)(rand() % 8000);
+                    g_fish[i].respawn_at_ms = now_ms + 4000u + (uint32_t)(rand() % 3000);
                 } else if (g_fish[i].expires_at_ms != 0 && (int32_t)(now_ms - g_fish[i].expires_at_ms) >= 0) {
                     /* Never relocate a fish while local player is within 600u (no disappearing in front of player) */
                     int near_p = 0;
@@ -862,9 +870,12 @@ static void efny_on_actor_death(int victim_actor, int killer_id) {
     if (v->actor_idx <= 0) return; /* guard against duplicate death triggers */
     v->deaths++;
     v->actor_idx = 0;
-    /* Drop 1 growth stage on death (Stage 3 -> Stage 2, Stage 2 -> Stage 1) */
-    if (v->growth_stage > 0) v->growth_stage--;
-    v->fish_mask = 0;
+    /* Drop 1 growth stage on death (Stage 3 -> Stage 2, Stage 2 -> Stage 1).
+     * Stage 1 bots retain their partial fish_mask so large-lobby foraging can actually complete. */
+    if (v->growth_stage > 0) {
+        v->growth_stage--;
+        v->fish_mask = 0;
+    }
     v->claimed_fish_idx = -1;
     efny_release_bot_fish_claim(v_idx);
     v->respawn_at_ms = bots_now_ms() + (uint32_t)g_cfg.respawn_delay_ms;

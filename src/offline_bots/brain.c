@@ -558,6 +558,10 @@ void brain_tick(uint32_t now_ms) {
         int target_d2 = has_target ? ((tx - bx) * (tx - bx) + (ty - by) * (ty - by)) : 0x7FFFFFFF;
         int hp_pct = (cur_hp * 100) / max_hp;
         int ret_thresh = retreat_hp_pct(b->trait);
+        /* EFNY Baby Godzillas prioritize surviving to grow & escape over brawling */
+        if (g_cfg.mode == MODE_EFNY && b->role == 3 && ret_thresh < 55) {
+            ret_thresh = 55;
+        }
 
         if (sees_target) {
             b->los_lost_ms = 0;
@@ -575,8 +579,9 @@ void brain_tick(uint32_t now_ms) {
         int recent_hit = (b->last_combat_ms != 0 && (int32_t)(now_ms - b->last_combat_ms) < 2500);
         int want_engage = (sees_target || engage_grace) && !is_egg_carrier;
         if (is_efny_zilla && want_engage) {
-            /* Engage Humans only inside 260u self-defense range or if directly attacked */
-            if (target_d2 > 260 * 260 && !recent_hit) {
+            /* Engage Humans only inside 180u close self-defense range; never abandon
+             * fish foraging to chase distant ranged Soldiers/Scientists. */
+            if (target_d2 > 180 * 180) {
                 want_engage = 0;
             }
         }

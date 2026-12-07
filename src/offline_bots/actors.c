@@ -252,7 +252,9 @@ int bots_spawn_slot(int idx, int drop_hint) {
     b->last_y = (int16_t)sy;
     b->next_stuck_ms = 0;
     b->stuck_strikes = 0;
-    b->fish_mask = 0;
+    if (b->role != 3 || g_cfg.mode != MODE_EFNY) {
+        b->fish_mask = 0;
+    }
     if (b->role == 3 && b->growth_stage > 0 && b->growth_stage <= 2) {
         int16_t boosted_hp = (int16_t)(*(int16_t *)(a + ACT_OFF_MAX_HITS) + 50 * b->growth_stage);
         *(int16_t *)(a + ACT_OFF_MAX_HITS) = boosted_hp;

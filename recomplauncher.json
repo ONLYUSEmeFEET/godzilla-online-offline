@@ -75,6 +75,7 @@
         "ddraw/maintas": "true",
         "ddraw/vsync": "false",
         "ddraw/adjmouse": "true",
+        "ddraw/devmode": "true",
         "ddraw/border": "false"
       }
     }

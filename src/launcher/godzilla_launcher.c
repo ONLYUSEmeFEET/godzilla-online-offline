@@ -649,6 +649,7 @@ enum {
     IDC_ASPECT_CHK   = 1003,
     IDC_VSYNC_CHK    = 1004,
     IDC_SHADER_COMBO = 1005,
+    IDC_DEVMODE_CHK  = 1009,
     IDC_BTN_LAUNCH   = 1006,
     IDC_BTN_SAVE     = 1007,
     IDC_BTN_CANCEL   = 1008
@@ -661,6 +662,7 @@ typedef struct {
     HWND hRes;
     HWND hAspect;
     HWND hVsync;
+    HWND hDevmode;
     HWND hShader;
     int result;
     int done;
@@ -725,6 +727,9 @@ static void save_display_settings(display_dlg_state *st) {
     LRESULT vsync = SendMessageA(st->hVsync, BM_GETCHECK, 0, 0);
     WritePrivateProfileStringA("ddraw", "vsync", (vsync == BST_CHECKED) ? "true" : "false", st->ddraw_ini);
 
+    LRESULT devm = SendMessageA(st->hDevmode, BM_GETCHECK, 0, 0);
+    WritePrivateProfileStringA("ddraw", "devmode", (devm == BST_CHECKED) ? "true" : "false", st->ddraw_ini);
+
     int sh_idx = (int)SendMessageA(st->hShader, CB_GETCURSEL, 0, 0);
     if (sh_idx >= 0 && sh_idx < (int)(sizeof(k_shader_presets) / sizeof(k_shader_presets[0]))) {
         WritePrivateProfileStringA("ddraw", "shader", k_shader_presets[sh_idx].value, st->ddraw_ini);
@@ -782,7 +787,7 @@ static int show_display_settings_dialog(const char *install_dir) {
     wc.lpszClassName = cls;
     RegisterClassA(&wc);
 
-    int dlg_w = 430, dlg_h = 285;
+    int dlg_w = 430, dlg_h = 310;
     int sx = (GetSystemMetrics(SM_CXSCREEN) - dlg_w) / 2;
     int sy = (GetSystemMetrics(SM_CYSCREEN) - dlg_h) / 2;
 
@@ -816,16 +821,17 @@ static int show_display_settings_dialog(const char *install_dir) {
         SendMessageA(st.hShader, CB_ADDSTRING, 0, (LPARAM)k_shader_presets[i].label);
     }
 
-    st.hAspect = CreateWindowA("BUTTON", "Maintain 4:3 Aspect Ratio", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 155, 124, 245, 22, hwnd, (HMENU)IDC_ASPECT_CHK, wc.hInstance, NULL);
-    st.hVsync  = CreateWindowA("BUTTON", "Enable VSync (reduces tearing)", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 155, 150, 245, 22, hwnd, (HMENU)IDC_VSYNC_CHK, wc.hInstance, NULL);
+    st.hAspect  = CreateWindowA("BUTTON", "Maintain 4:3 Aspect Ratio", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 155, 124, 245, 22, hwnd, (HMENU)IDC_ASPECT_CHK, wc.hInstance, NULL);
+    st.hVsync   = CreateWindowA("BUTTON", "Enable VSync (reduces tearing)", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 155, 150, 245, 22, hwnd, (HMENU)IDC_VSYNC_CHK, wc.hInstance, NULL);
+    st.hDevmode = CreateWindowA("BUTTON", "Free Mouse Cursor (don't lock to window)", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 155, 176, 255, 22, hwnd, (HMENU)IDC_DEVMODE_CHK, wc.hInstance, NULL);
 
-    HWND hNote = CreateWindowA("STATIC", "Saves directly to ddraw.ini (changes apply on next launch).", WS_CHILD | WS_VISIBLE, 18, 182, 385, 20, hwnd, NULL, wc.hInstance, NULL);
+    HWND hNote = CreateWindowA("STATIC", "Saves directly to ddraw.ini (changes apply on next launch).", WS_CHILD | WS_VISIBLE, 18, 206, 385, 20, hwnd, NULL, wc.hInstance, NULL);
 
-    HWND hB1 = CreateWindowA("BUTTON", "Save && Launch", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP, 75, 212, 110, 28, hwnd, (HMENU)IDC_BTN_LAUNCH, wc.hInstance, NULL);
-    HWND hB2 = CreateWindowA("BUTTON", "Save Only", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 195, 212, 95, 28, hwnd, (HMENU)IDC_BTN_SAVE, wc.hInstance, NULL);
-    HWND hB3 = CreateWindowA("BUTTON", "Cancel", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 300, 212, 85, 28, hwnd, (HMENU)IDC_BTN_CANCEL, wc.hInstance, NULL);
+    HWND hB1 = CreateWindowA("BUTTON", "Save && Launch", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP, 75, 236, 110, 28, hwnd, (HMENU)IDC_BTN_LAUNCH, wc.hInstance, NULL);
+    HWND hB2 = CreateWindowA("BUTTON", "Save Only", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 195, 236, 95, 28, hwnd, (HMENU)IDC_BTN_SAVE, wc.hInstance, NULL);
+    HWND hB3 = CreateWindowA("BUTTON", "Cancel", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 300, 236, 85, 28, hwnd, (HMENU)IDC_BTN_CANCEL, wc.hInstance, NULL);
 
-    HWND ctrls[] = { hL1, st.hMode, hL2, st.hRes, hL3, st.hShader, st.hAspect, st.hVsync, hNote, hB1, hB2, hB3 };
+    HWND ctrls[] = { hL1, st.hMode, hL2, st.hRes, hL3, st.hShader, st.hAspect, st.hVsync, st.hDevmode, hNote, hB1, hB2, hB3 };
     for (size_t i = 0; i < sizeof(ctrls) / sizeof(ctrls[0]); ++i) {
         SendMessageA(ctrls[i], WM_SETFONT, (WPARAM)hFont, TRUE);
     }
@@ -838,11 +844,12 @@ static int show_display_settings_dialog(const char *install_dir) {
         join_path(read_ini, sizeof(read_ini), install_dir, "ddraw.ini.default");
     }
 
-    char fs[16] = "true", win[16] = "true", ma[16] = "true", vs[16] = "false", sh[128] = "";
+    char fs[16] = "true", win[16] = "true", ma[16] = "true", vs[16] = "false", dm[16] = "true", sh[128] = "";
     GetPrivateProfileStringA("ddraw", "fullscreen", "true",  fs,  sizeof(fs),  read_ini);
     GetPrivateProfileStringA("ddraw", "windowed",   "true",  win, sizeof(win), read_ini);
     GetPrivateProfileStringA("ddraw", "maintas",    "true",  ma,  sizeof(ma),  read_ini);
     GetPrivateProfileStringA("ddraw", "vsync",      "false", vs,  sizeof(vs),  read_ini);
+    GetPrivateProfileStringA("ddraw", "devmode",    "true",  dm,  sizeof(dm),  read_ini);
     GetPrivateProfileStringA("ddraw", "shader",     "",      sh,  sizeof(sh),  read_ini);
     int cur_w = GetPrivateProfileIntA("ddraw", "width",  0, read_ini);
     int cur_h = GetPrivateProfileIntA("ddraw", "height", 0, read_ini);
@@ -870,8 +877,9 @@ static int show_display_settings_dialog(const char *install_dir) {
     }
     SendMessageA(st.hShader, CB_SETCURSEL, (WPARAM)sh_sel, 0);
 
-    SendMessageA(st.hAspect, BM_SETCHECK, (_stricmp(ma, "true") == 0) ? BST_CHECKED : BST_UNCHECKED, 0);
-    SendMessageA(st.hVsync,  BM_SETCHECK, (_stricmp(vs, "true") == 0) ? BST_CHECKED : BST_UNCHECKED, 0);
+    SendMessageA(st.hAspect,  BM_SETCHECK, (_stricmp(ma, "true") == 0) ? BST_CHECKED : BST_UNCHECKED, 0);
+    SendMessageA(st.hVsync,   BM_SETCHECK, (_stricmp(vs, "true") == 0) ? BST_CHECKED : BST_UNCHECKED, 0);
+    SendMessageA(st.hDevmode, BM_SETCHECK, (_stricmp(dm, "true") == 0) ? BST_CHECKED : BST_UNCHECKED, 0);
 
     ShowWindow(hwnd, SW_SHOWNORMAL);
     UpdateWindow(hwnd);

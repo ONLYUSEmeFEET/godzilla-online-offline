@@ -2,6 +2,8 @@
 
 An offline preservation and engine-fix edition of Mythic Entertainment's 1998 *Godzilla Online* (v0.71) for Windows 10 and 11. It restores the original 1998 lobby and all 6 multiplayer modes with autonomous AI bots, gamepad support, and modern Windows stability fixes.
 
+*AI Disclosure: Developed with AI assistance from Gemini 4 (Gemini 4 Neon) in Google Antigravity.*
+
 <p align="center">
   <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 </p>
@@ -97,4 +99,4 @@ For v0.71 runtime hooks, memory maps, 128x128 A* navigation internals, Python cu
 
 ---
 
-Created by [ONLYUSEmeFEET](https://github.com/ONLYUSEmeFEET). Original code and tools are licensed under [LICENSE](LICENSE); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for credits and third-party licenses.
+Created by [ONLYUSEmeFEET](https://github.com/ONLYUSEmeFEET) with AI assistance from Gemini 4 (Gemini 4 Neon) in Google Antigravity. Original code and tools are licensed under [LICENSE](LICENSE); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for credits and third-party licenses.
